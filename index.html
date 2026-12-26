@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stack &amp; Break</title>
+<meta name="claude:search" content="Stack &amp; Break: Stack falling blocks to fill a row and earn a ball, then bounce it off the paddle to smash every block and clear the stage. A one-screen portrait phone game for two thumbs with 100 stages shaped like hearts, cats and rockets, an endless mode, bonus items and saved progress. Glowing glass tiles on a dark background; block stacking meets brick breaking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310121d'/%3E%3Cpath fill='%23ff6f86' d='M5 5h10v10H5z'/%3E%3Cpath fill='%23ffe08a' d='M17 5h10v10H17z'/%3E%3Ccircle cx='16' cy='20' r='3' fill='%23fff'/%3E%3Cpath fill='%2336d6ff' d='M7 25h18v3H7z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0b12;--ink:#f4f6ff;--dim:#a9afc9;--cyan:#36d6ff;--pink:#ff5fa2;--panel:#1b1e2e}
+body[data-z="2"]{--g1:#6b3410;--g2:#5a1c1c}body[data-z="3"]{--g1:#46218a;--g2:#133a66}body[data-z="4"]{--g1:#0b5a4c;--g2:#2a2f6b}body[data-z="5"]{--g1:#6b5310;--g2:#33215e}body[data-z="6"]{--g1:#8a1f56;--g2:#6b4410}body[data-z="7"]{--g1:#0d6b2f;--g2:#4a1f7a}body[data-z="8"]{--g1:#0f5f7a;--g2:#1d6b3a}body[data-z="9"]{--g1:#1a1440;--g2:#0d0d1c}body[data-z="10"]{--g1:#8a6a10;--g2:#8a1f3a}body[data-z="0"]{--g1:#7a1840;--g2:#123f4a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color:var(--ink);font:18px/1.4 "Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ background:radial-gradient(70% 40% at 50% 104%,var(--g1,#0f4a63),transparent),radial-gradient(60% 34% at 50% -6%,var(--g2,#51183a),transparent),var(--bg);
+ word-break:keep-all;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+main{height:100%;max-width:460px;margin:auto;padding:8px 16px 12px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:20px;font-weight:400;line-height:1.05;flex:none}
+.n{flex:1;text-align:right;line-height:1.05}
+.n b{display:block;font-size:25px;font-weight:400;font-variant-numeric:tabular-nums}
+.n span{font-size:15px;color:var(--dim)}
+#next{width:52px;height:52px;background:var(--panel);border-radius:12px;flex:none}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;background:var(--panel);touch-action:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header button{width:44px;height:44px;border-radius:12px;padding:10px;flex:none}
+svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#well{flex:1;min-height:0;position:relative;display:grid;place-items:center;touch-action:none}
+#c{display:block;border-radius:16px;box-shadow:0 0 0 2px #3a4060,0 0 50px rgba(54,214,255,.16)}
+#over{position:absolute;inset:0;margin:auto;width:min(100%,330px);height:fit-content;max-height:100%;overflow:auto;background:#141726;border:2px solid #3a4060;border-radius:20px;padding:20px;text-align:center;touch-action:auto}
+#over[hidden]{display:none}
+#over h2{margin:0 0 6px;font-size:40px;font-weight:400;line-height:1.05}
+#over p{margin:0 0 14px;text-wrap:balance}
+#over ol{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px;text-align:left}
+#over li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;font-size:17px;line-height:1.3}
+#over li svg{width:58px;height:50px;stroke:none;background:var(--bg);border-radius:10px}
+#go{width:100%;min-height:54px;border-radius:14px;background:var(--cyan);color:#06121a;font-size:24px}
+#more{display:grid;gap:8px;margin-top:10px}#more:empty{display:none}
+#more button{min-height:46px;border-radius:12px;font-size:19px;background:#2a3050}
+#fb{display:grid;place-items:center;min-height:46px;margin-top:8px;border:2px solid #3a4060;border-radius:12px;color:var(--ink);font-size:18px;text-decoration:none}#fb[hidden]{display:none}#fb:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#test{margin-top:14px;padding-top:12px;border-top:2px dashed #3a4060;font-size:16px;color:var(--dim)}#test[hidden]{display:none}
+#test div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}#test button{min-height:44px;border-radius:10px;font-size:18px;background:#2a3050}
+#tip{margin-top:12px;text-align:left}#tip summary{cursor:pointer;min-height:44px;display:grid;place-items:center;color:var(--dim);list-style:none;text-decoration:underline;text-underline-offset:4px}#tip[hidden]{display:none}
+#items{display:grid;gap:4px;margin:0 0 6px;padding:0;list-style:none;font-size:16px;line-height:1.3}#over #items li{display:block;font-size:16px}#items b{font-weight:400;color:#ffd23f}
+.keys{display:none;color:var(--dim);font-size:16px}
+.keys b{color:var(--ink);font-weight:400}
+@media(hover:hover) and (pointer:fine){.touch{display:none}}
+@media(hover:hover) and (pointer:fine) and (min-width:860px){.keys{display:block;position:fixed;left:calc(50% + 250px);bottom:40px;width:200px;line-height:1.35}.keys p{margin:0 0 12px}.keys b{display:block;font-size:19px}}
+@media(hover:none),(pointer:coarse){.mouse{display:none}}
+@media(max-height:620px){#over{padding:12px}#over h2{font-size:30px}#over li svg{height:40px}#over ol{gap:6px;margin-bottom:10px}#over p{margin-bottom:8px}}
+@media(max-width:350px){h1{font-size:17px}header{gap:5px}#next{width:44px;height:44px}header button{width:40px}.n b{font-size:19px}.n span{font-size:12px;white-space:nowrap}#test button{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1 id="name"></h1>
+ <div class="n"><b id="score">0</b><span id="best">Best 0</span></div>
+ <canvas id="next" aria-label="Next piece"></canvas>
+ <button id="snd" aria-label="Sound on or off"></button>
+ <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</header>
+<div id="well">
+ <canvas id="c" aria-label="Game board"></canvas>
+ <section id="over">
+  <h2 id="ot"></h2>
+  <p id="op">Smash every block to clear the stage!</p>
+  <button id="go">Play</button>
+  <div id="more"></div>
+  <a id="fb" target="_blank" rel="noopener" hidden>Send feedback</a>
+  <details id="tip"><summary>How to play and items</summary>
+  <ol id="how">
+   <li><svg viewBox="0 0 58 50"><g fill="#ff5fa2"><rect x="17" y="6" width="11" height="11" rx="2"/><rect x="30" y="6" width="11" height="11" rx="2"/><rect x="17" y="19" width="11" height="11" rx="2"/><rect x="30" y="19" width="11" height="11" rx="2"/></g><path fill="#fff" d="M4 18l7-6v12zM54 18l-7-6v12zM22 36h14l-7 8z"/></svg>
+    <span><span class="mouse">Left hand: A and D move, W rotates, S drops.</span><span class="touch">On the upper board, tap to rotate, drag to move and flick down to drop.</span></span></li>
+   <li><svg viewBox="0 0 58 50"><g fill="#ffd23f"><rect x="3" y="12" width="9" height="9" rx="2"/><rect x="14" y="12" width="9" height="9" rx="2"/><rect x="25" y="12" width="9" height="9" rx="2"/><rect x="36" y="12" width="9" height="9" rx="2"/><rect x="47" y="12" width="9" height="9" rx="2"/></g><circle cx="29" cy="37" r="6" fill="#fff"/><path fill="#fff" d="M27 23h4v6h-4z"/></svg>Fill 1 row to get 1 ball. Fill 3 rows at once to get 3 balls.</li>
+   <li><svg viewBox="0 0 58 50"><g fill="#5dff9b"><rect x="10" y="5" width="11" height="11" rx="2"/><rect x="37" y="5" width="11" height="11" rx="2"/></g><circle cx="35" cy="26" r="5" fill="#fff"/><rect x="13" y="39" width="32" height="6" rx="3" fill="#36d6ff"/></svg><span><span class="mouse">Move the paddle with the mouse to keep the ball bouncing.</span><span class="touch">Slide the handle under the paddle to keep the ball bouncing.</span></span></li>
+  </ol>
+  <ul id="items"><li><b>Sparkling blocks</b> drop an item. Catch it with the paddle.</li><li><b>Long</b> Makes the paddle longer</li><li><b>+1 Ball</b> Adds a ball</li><li><b>Strong</b> Balls smash straight through blocks</li><li><b>Slow</b> Balls move slower</li><li><b>Freeze</b> No new pieces for a while</li><li><b>Net</b> Saves one missed ball</li><li><b>Laser</b> The paddle shoots upward</li><li><b>Magnet</b> Balls stick to the paddle. Lift your finger when the dotted line points where you want to shoot.</li><li><b>Framed blocks</b> take two hits.</li><li><b>Bomb blocks</b> blow up the blocks around them.</li><li><b>Locked blocks</b> all open when you break the key.</li><li><b>Ball blocks</b> release a ball.</li><li><b>Arrow rows</b> slide sideways.</li><li><b>Portals</b> send the ball to the portal of the same color.</li><li><b>Round-arrow blocks</b> come back once, unless you clear them by filling the row.</li><li><b>Shield blocks</b> take three hits from below, but only one from above or the side.</li></ul></details>
+  <div id="test">Test shortcuts<div></div></div>
+ </section>
+</div>
+<aside class="keys"><p><b>A, D</b>Move piece</p><p><b>W</b>Rotate piece</p><p><b>S</b>Drop</p><p><b>Mouse</b>Move paddle</p><p><b>P</b>Pause</p></aside>
+</main>
+<script>
+{
+// ===== 쉽게 바꿀 수 있는 숫자들 =====
+const W=16,H=20,ZONE=13,PY=H+ZONE-3.4,GY=PY+2.25;    // 쌓는 칸(가로, 세로), 받침대 공간, 받침대 높이, 손잡이 높이
+const R=.3,POWER=2;                       // 공 크기, 공이 튕기기 전에 뚫고 부수는 블록 수
+const FINISH=12;                          // 남은 블록이 이만큼 이하이고 공이 있으면 마무리 기회: 새 블록이 쉬고 공이 블록 쪽으로 살짝 휜다
+// 아래 숫자의 l은 스테이지
+const LAST=100;                           // 지금까지 만든 마지막 스테이지
+const OPEN=30;                            // 이 스테이지를 깨면 무한 모드가 열린다
+const TESTS=[];                          // 시험용 바로 가기. 예: [50,100,'Endless']를 넣으면 처음 화면에 버튼이 생긴다
+const NAME='Stack & Break';                  // 게임 이름. 맨 위 왼쪽에서는 마지막 빈칸에서 줄이 나뉜다. 맨 위 title과 검색 설명의 이름도 같이 바꿀 것
+const FEEDBACK='https://docs.google.com/forms/d/e/1FAIpQLSftzjX2hcI1O8Mix1EVrnBP8AQdh9RvNyWlsrDA8j0aZydtAA/viewform?usp=header';                              // 의견을 받는 설문 주소. 비어 있으면 의견 버튼이 보이지 않는다
+const zone=l=>Math.floor((l-1)/10),inZone=l=>(l-1)%10; // 10스테이지가 한 구역
+const pace=()=>1+Math.floor((S.time||0)/40);          // 무한 모드의 단계: 40초마다 오른다
+// 블록이 한 칸 내려오는 시간. 1~3스테이지는 따로, 그 뒤로는 구역마다 살짝 쉬워졌다가 어려워진다
+const fallTime=l=>S.endless?Math.max(.12,.5*Math.pow(.94,pace()-1)):l<4?[.6,.528,.465][l-1]:[.47,.4,.34,.36,.36,.37,.36,.36,.38,.36][zone(l)]-.01*inZone(l);
+// 공 빠르기: 스테이지의 처음 속도 + 공을 튕긴 시간(초)에 따라 빨라지는 만큼
+const ballSpeed=(l,t)=>{if(S.endless)return Math.min(23,14.2+pace()*.3+Math.min(5,t*.05));if(l<4)return 13.4+l*.6+Math.min(6,t*.03);
+ const z=zone(l),b=[14.7,16.2,17.4,17.6,17.6,17.4,17.5,17.6,17.2,17.6][z]+(z<3?.25:.15)*inZone(l); // 4구역부터는 거의 빨라지지 않는다
+ return Math.min(23,b+b*.25*t/60)};
+const padW=l=>(S.endless?4.5:Math.max(3.4,4.7-(l-1)*.04))*(S.fx.long>0?1.5:1); // 받침대 너비
+const ITEMS={long:{t:'Long',c:'#36d6ff',p:3,s:12},ball:{t:'+1 Ball',c:'#ffffff',p:3},strong:{t:'Strong',c:'#ff9447',p:2,s:8},slow:{t:'Slow',c:'#5dff9b',p:2,s:10},rest:{t:'Freeze',c:'#ffd23f',p:2,s:8},net:{t:'Net',c:'#5dffd8',p:3,from:31},laser:{t:'Laser',c:'#ff5fa2',p:2,s:6,from:51},magnet:{t:'Magnet',c:'#ff6b6b',p:3,s:12,from:71}}; // 이름, 색, 나올 확률, 지속 시간(초), 처음 나오는 스테이지
+const itemsIn=l=>l<2?0:l<6?1:l<15?2:l<100?3:5;                 // 스테이지마다 숨은 아이템 수
+const hardIn=l=>l<11?0:l<21?4+inZone(l)*2:l<31?6+inZone(l):[6,7,6,7,6,5,7][zone(l)-3]+(inZone(l)>>1);  // 단단한 블록 수
+const bombIn=l=>l<21?0:l<31?2+Math.floor(inZone(l)/2):3;       // 폭탄 블록 수
+const slideIn=l=>l>90?1+(l===96||l===98||l===99):l>85?1:l>70?0:l>65?1:l<31||l>50?0:l<41?1+Math.floor(inZone(l)/3):inZone(l)>4?1:0; // 옆으로 움직이는 줄 수
+const lockIn=l=>l===100?16:l>90?5+(inZone(l)>>1):l>80?0:l>75?6:l>60?0:zone(l)!==4?(l>55?6:0):5+Math.floor(inZone(l)*1.5);     // 자물쇠 블록 수
+const ballIn=l=>l>60?(l===100?4:zone(l)===8?3:2):zone(l)!==5?0:2+Math.floor(inZone(l)/3);  // 공이 나오는 블록 수
+const doorsIn=l=>l<61?0:l<71?(l<66?1:2):l<91?0:l%3===1?2:l%3===2?1:0; // 순간 이동 문 쌍의 수
+const backIn=l=>l<71?0:l<81?4+Math.floor(inZone(l)*1.4):l<86?0:l<91?4:l===100?10:5+(inZone(l)>>1); // 한 번 다시 생기는 블록 수
+const shieldIn=l=>zone(l)===8?6+Math.floor(inZone(l)*1.3):l===95||l===98?6:0;            // 방패 블록 수
+const BACK=6;                                             // 깨진 블록이 다시 생길 때까지의 시간(초)
+const DOOR=['#ff9447','#36d6ff'],DR=1;                    // 문 색, 문 크기
+const HINT={31:'Arrow rows slide sideways',41:'Break the key to open the locks',51:'Ball blocks release a ball',61:'Portals carry the ball across',71:'Round-arrow blocks come back once',81:'Hit shields from above or the side',91:'Everything is mixed together now',100:'Final boss!'};
+const SLIDE=1.2;                                          // 움직이는 줄이 한 칸 가는 시간(초)
+const COL=['#5cb8ff','#ffe08a','#ff6f86','#a8e65a','#c98bff','#ff9a52'];
+const SHAPES=[ // 색, 나올 확률, 모양
+ [0,2,['11']],[1,3,['111']],[2,3,['10','11']],[3,3,['11','11']],[4,2,['100','100','111']],[5,2,['101','111']],[2,1,['010','111','010']],[4,2,['10','11','11']],[0,2,['01','11','11']],[5,1,['100','110','011']]];
+
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),nx=$('next'),ng=nx.getContext('2d'),well=$('well');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=n=>Math.floor(Math.random()*n),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// 기록: stage는 다음에 할 스테이지, score는 그 스테이지를 시작할 때의 점수
+let prog={stage:1,score:0,best:load('ssgg-best3',0),endless:0,...load('ssgg-prog',{})},fails=load('ssgg-fails',{}),mute=load('ssgg-mute',false),S,cell=30,art=[],bits=[],pops=[],flash=[],shake=0,ptr=null,pad=null,paused=true;
+const held={l:0,r:0,t:0};
+
+// ===== 소리 =====
+let ac;
+const beep=(f,t=.08,type='triangle',v=.12,to=f)=>{if(mute||!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;
+ o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(a).connect(ac.destination);o.start();o.stop(n+t)};
+const wakeSound=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
+const drawMute=()=>$('snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q2 3 0 6M20 6q4 6 0 12"/>')+'</svg>';
+
+// ===== 규칙: 쌓기 =====
+const pick=()=>{let n=rnd(SHAPES.reduce((a,s)=>a+s[1],0));for(const s of SHAPES)if((n-=s[1])<0)return{c:s[0],m:s[2].map(r=>[...r].map(Number))}};
+const none=()=>Array(W).fill(null),any=()=>S.back.length>0||S.b.some(r=>r.some(Boolean)),left=()=>S.b.flat().filter(Boolean).length+S.back.length;
+// 1~10스테이지 모양. x는 가로 칸, y는 바닥에서부터의 줄. 바닥 두 줄과 두 칸짜리 틈은 늘 있다
+const WALLS=[(x,y)=>y<4&&(x+y)%2===0,(x,y)=>y<3,(x,y)=>Math.abs(x-7.5)<8-(y-1)*2,(x,y)=>y<5&&x%4<2,(x,y)=>y<6&&(x+y)%2===0,(x,y)=>Math.abs(x-7.5)>10-y*2&&y<6,(x,y)=>y<7&&(y%2?x<8:x>7),
+ (x,y)=>y<2+Math.floor(x/2.7),(x,y)=>{const t=4.5+1.8*Math.sin(x*.8);return y<t&&y>t-2.6},(x,y)=>y<5||(y<7&&x%4<2)];
+// 11스테이지부터의 그림. 글자는 색: c 하늘 y 노랑 p 분홍 g 초록 v 보라 o 주황
+const ART=`..pp...pp../.pppp.pppp./ppppppppppp/ppppppppppp/.ppppppppp./..ppppppp../....ppp..../.....p.....
+.....o...../....ooo..../...ooooo.../..ooooooo../.ooooooooo./....yyy..../....yyy..../....yyy....
+.....cc...../....cccc..../...ccvvcc.../..ccvvvvcc../.ccvvvvvvcc./..ccvvvvcc../...ccvvcc.../....cccc..../.....cc.....
+.....p...../...ppppp.../.ppyypyypp./ppyyypyyypp/p..p.o.p..p/.....o...../.....o..o../.....oooo..
+....ccccc....c/..ccccccccc.cc/.c.ccycycccccc/ccccccycyccccc/..ccccccccc.cc/....ccccc....c
+.....g...../....ggg..../...ggggg.../....ggg..../...ggggg.../..ggggggg../.ggggggggg./.....o...../.....o.....
+.....p..o../....ppp.o../...ppppp.../..ppppppp../.ppppppppp./.yyyyyyyyy./.yccyoooyy./.yccyoooyy.
+.....p...../....ppp..../....ccc..../....cyc..../....ccc..../...vcccv.../..vvcccvv../..v.ooo.v../.....o.....
+y....y....y/yy..yyy..yy/yyy.yyy.yyy/yyyyyyyyyyy/yypyycyypyy/yyyyyyyyyyy/ooooooooooo
+v.v.....v.v/vvv.v.v.vvv/vvv.vvv.vvv/vvvvvvvvvvv/vv.vvvvv.vv/vvvv...vvvv/vvvv...vvvv
+.....y...../....yyy..../yyyyyyyyyyy/.yyyyyyyyy./..yyyyyyy../..yyyyyyy../.yyyy.yyyy./.yy.....yy.
+v.........v/vv.......vv/vvvvvvvvvvv/vvgvvvvvgvv/vvgvvvvvgvv/vvvvvpvvvvv/.vvvpvpvvv./..vvvvvvv..
+...ppppp.../..pyppppp../.pppppyppp./ppyppppppyp/ppppppppppp/...yyyyy.../...ycycy.../...yyyyy...
+...pp.pp.../..ppppppp../...pyyyp.../..ppyyypp../..ppp.ppp../.....g...../.gg..g..gg./..ggggggg../.....g.....
+...ccccc.../..ccccccc../.ccccccccc./.cc.ccc.cc./.cc.ccc.cc./.ccccccccc./.ccccccccc./.cc.ccc.cc.
+.....o...../..ccccccc../..cyycyyc../..ccccccc../v...ccc...v/vvvvvvvvvvv/...vpppv.../...vvvvv.../...vv.vv...
+.vvv...vvv./vvpvv.vvpvv/vpppvovpppv/vvpvvovvpvv/.vvvvovvvv./..ppvovpp../.pppp.pppp./..pp...pp..
+....pppppp..../...pccpccpp.../..ppccpccppp../pppppppppppppp/pppppppppppppy/..vv......vv../..vv......vv..
+......o......./......ooo...../..yyyyoyyyy.../...yyyoyyy..../......o......./oooooooooooooo/.oooooooooooo./..cccccccccc..
+.....gg...../....gggg..../...gccccg.../..vvvvvvvv../.vvyvvyvvyvv/vvvvvvvvvvvv/..o..oo..o../.o...oo...o.
+...yyyy.../..yyyy..../.yyyy...../.yyy....../.yyy....y./.yyyy..yy./..yyyyyyy./...yyyyy..
+..pp...pp../..pp...pp../..ppp.ppp../..ppppppp../.ppppppppp./.ppvpppvpp./.ppppypppp./..ppppppp..
+ccccc......p../c.y.c......p../c.y.c.gggggggg/ccccccgggggggg/ccccccgggggggg/oooooooooooooo/.vv..vv...vv..
+......c....../.....ccc...../.....cyc...../..ccccccccc../ccccccccccccc/.....ccc...../.....ccc...../...ccccccc...
+....gggggg..../...ggyggygg.../..gygggggyggoo/..ggggggggggoo/.ggyggyggyggoo/..oo....oo..../..oo....oo....
+......oo....../......o......./....yyyyy...../..yyyyyyyyyy../yyycyyycyyycyy/yyyyyyyyyyyyyy/..yyyyyyyyyy..
+ppppppppppppp./......p......./....ccccc....p/..cccccyycc.pp/..cccccyyccccc/..ccccccccc.../....c..c....../..ooooooooo...
+...yyyy...../..yyvyyy..../ooyyyyyy..../...yyyy...../...yyyyy...y/..yyyyyyyyyy/..yyyyyyyyyy/...yyyyyyyy.
+.....ooooo.../....oovvvoo../.g.ooovoovoo./.g.oovooovoo./gg.ooovvvooo./ggggooooooo../.gggggggggggg
+.......ggggg./.......gogggg/.......ggggg./g.....gggg.../gg...ggggggg./ggggggggg..../.gggggggg..../..ggg.ggg..../..gg...gg....
+.yyyy......../yy..yy......./y....yyyyyyyy/y....yyyyyyyy/yy..yy...y.yy/.yyyy....y.yy
+...ccccc.../..cc...cc../..cc...cc../yyyyyyyyyyy/yyyyyvyyyyy/yyyyvvvyyyy/yyyyyvyyyyy/yyyyyyyyyyy
+.ooooooooooo./ooooooooooooo/oooooyyyooooo/yyyyyyvyyyyyy/oooooyyyooooo/ooooooooooooo/ooooooooooooo
+ccccccccccc/cvvvvyvvvvc/cvvvyyyvvvc/cvyyyyyyyvc/cvvvyyyvvvc/.cvvvyvvvc./..cvvyvvc../...ccccc.../.....c.....
+....c..../...ccc.../...ccc.../...ccc.../...ccc.../...ccc.../.yyyyyyy./...ooo.../...ooo...
+.vvvvvvvvv./vvvvvvvvvvv/..ccccccc../.cc..c..cc./.cc..c..cc./.cccc.cccc./..ccccccc../..c.c.c.c..
+...oooooo.../.oooooooooo./.ooccooccoo./.ooccooccoo./.oooooooooo./.oooooooyoo./.ooccooccoo./.ooccooccoo./.oooooooooo.
+.....y...../....yyy..../...yyyyy.../...yyyyy.../..yyyyyyy../..yyyyyyy../.yyyyyyyyy./yyyyyyyyyyy/.....o.....
+ooooooooooo/.cyyyyyyyc./..cyyyyyc../...cyyyc.../....cyc..../...c.y.c.../..c.yyy.c../.cyyyyyyyc./ooooooooooo
+vv..........vv/vvv........vvv/.vvvvvvvvvvvv./vvvvvvvvvvvvvv/vvyyvvvvvvyyvv/vvypyvvvvypyvv/vvvyyvvvvyyvvv/vvvvvvvvvvvvvv/vvppppppppppvv/vvpypypypypyvv/.vvvvvvvvvvvv.
+pp..........pp/ppp.yyyyyy.ppp/.ppyyppyyyypp./..pyyyppyyyp../.ppyyyyppyypp./ppp.yyyyyy.ppp/pp..........pp
+...ppp.../..ppppp../.ppppppp./.ggggggg./.ggggggg./.ooooooo./..ooooo../...ooo.../....o....
+.ppp...ccc./ppppp.ccccc/ppppp.ccccc/ppppp.ccccc/.ppp...ccc./..p.....c../...p...c.../....p.c..../.....o.....
+..yyy..yyy../..y..yy..y../pppppyyppppp/pppppyyppppp/cccccyyccccc/cccccyyccccc/cccccyyccccc/cccccyyccccc
+..y...y...y../..o...o...o../.ppppppppppp./.pvpvpvpvpvp./.ppppppppppp./yyyyyyyyyyyyy/ooooooooooooo/yyyyyyyyyyyyy
+pppppppppppppp/ppvppppvpppvpp/gpppvppppvpppg/.gppppvpppppg./..ggppppppgg../....gggggg....
+......gggg../.....ggg..../....g..g..../...g....g.../.ppp...ppp../ppypp.ppypp./ppppp.ppppp./.ppp...ppp..
+...oooooo.../.oppppppppo./.ppcppypppp./oppp....gppo/opyp....pppo/.pppppcpppp./.oppppppppo./...oooooo...
+...ccccc.../..ccvvvcc../.cccvvvccc./cvcccvcccvc/vvcccccccvv/cvcccccccvc/.ccvvcvvcc./..cvvcvvc../...ccccc...
+......gg....../.....gggg...../oo..gggggg..oo/oooccccccccooo/oocvvccccvvcoo/.cccccppccccc./.ccpccppccpcc./.cccppppppccc./..cccccccccc../.yyyyyyyyyyyy.
+.oooooooo./oovvvvvvoo/oovvvvvvoo/oovvyyvvoo/oovvvvvvoo/oovvvvyvoo/oovvvvvvoo/oovvvvvvoo
+.....oooo...../...oooooooo.../..ooyyooooooy./..ooooooooyy../..oooooyyyoo../..ooyyyooooo../.yyyooooooo.../yy.oooooooo.../.....oooo.....
+....y.....y.../..y....p....y./......ppp...../...vvvvvvvv.../...vvvvvvvv.../...pppppppp.../...vvvvvvvv.../...vvvvvvvv.../.vvvvvvvvvvvv.
+......oo....../.....yyyy...../yy..yyyyyy.yyy/.yyyyyyyyyy..y/..yyypppyyy..y/...yyyyyyyyyy./.....yyyy...../....yyyyyy....
+.....cccc...../....cccccc..../....cpccpc..../.gggggggggggg./ggyggyggyggygg/.gggggggggggg./...y..yy..y.../..y...yy...y..
+....cccccc..../..cccccccccc../.cccvvvvvvccc./ccc.vvyyvv.ccc/ccc.vvyyvv.ccc/.cccvvvvvvccc./..cccccccccc../....cccccc....
+...vvvv.../.vvvvvvvv./.vccvvvvv./vvcvvvpvvv/vvvvvppvvv/.vvvppvvv./.vvvvvvvv./..oooooo../.oooooooo.
+ppppppppppppp/pp.........pp/pp.ccccccc.pp/pp.cc...cc.pp/pp.cc.y.cc.pp/pp.cc...cc.pp/pp.cc...cc.pp/pp.........pp/pppppp.pppppp
+oo.oo....oo.oo/ooooo....ooooo/ooyoo....ooyoo/oooooooooooooo/oooooooooooooo/ooyooccccooyoo/oooocccccccooo/oooocccccccooo/oooocccccccooo
+.....gggg...../yy..gggygggg../.y..ggggggggpp/yyy.gggg....../.yyygggggg..../yyyyggyyyggg../.yyggggyyygggg/...ggggyyygg.g/g..ggggggggg../gggggg..ggg...
+.ggg....ggg./ggggg..ggggg/gggggggggggg/.gggg..gggg./.....gg...../.....gg...../..oooooooo../..oyyyyyyo../...oooooo...
+......oo....../y....oyyo....y/oo...oooo...oo/ooo.oooooo.ooo/oooooyyyyooooo/.ooooyyyyoooo./..oooyyyyooo../....pppppp..../...pp.pp.pp...
+....c..c....../.....cc......./..cccccccc..c./.cccccccccc.cc/ccyccccccccccc/cccccccccccccc/.vvvvvvvvvccc./..vvvvvvvvv...
+...pppppp.../..pppppppp../.pppppppppp./.ppyyppyypp./.pppppppppp./..pppvvppp../pppppppppppp/pp.pp..pp.pp/p..pp..pp..p
+oo..........oo/ooo..y..y..ooo/.oo..o..o..oo./..oooooooooo../.oooooooooooo./.oooppppppooo./..oooooooooo../.o.o.o..o.o.o./o..o......o..o
+...vvvv.../..vvvvvv../..vyvvyv../..vvoovv../.vvccccvv./vvvccccvvv/vvvccccvvv/.vvccccvv./..oo..oo..
+.ggg....ggg./.gyg....gyg./gggggggggggg/gggggggggggg/gppppppppppg/ggggyyyygggg/.ggyyyyyygg./gggg....gggg
+...yyyy.../..yyyyyy../..yvyyvy../..yyooyy../c.yyyyyy.c/cccyccyccc/cccccccccc/.ccpccpcc./..cccccc..
+....ppp..../....ggg..gg/gg..ggg..gg/gg..ggg..gg/gg..ggggggg/ggggggg..../..ggggg..../....ggg..../..ooooooo..
+..ggg..ggg..../.gggggggggg.../gg..ggoggggg../g..gg.oo..ggg./......oo...gg./.....oo......./....ooo......./.yyyyyyyyyyyy./yyyyyyyyyyyyyy
+....y..../...yyy.../...yoy.../....o..../..ccccc../..ccccc../..ccccc../..ccccc../ooooooooo
+..yyyyyy../.yyyyyyyy./yyyoyyoyyy/yyyyooyyyy/.yyyooyyy./..yyooyy../...yyyy.../...vvvv.../....vv....
+.....v..v...../vv...vvvv...vv/vvv.vvvvvv.vvv/vvvvvpvvpvvvvv/vvvvvvvvvvvvvv/.vvvvvvvvvvvv./.v.v.vvvv.v.v./......vv......
+oo......oo/oooooooooo/oyyyooyyyo/oyvyooyvyo/oyyyyyyyyo/ooooyyoooo/oooppppooo/.oppppppo./..oo..oo..
+.....gg...../....ggg...../..oooooooo../.oooooooooo./ooyyooooyyoo/oooooooooooo/oyyyyyyyyyyo/.ooyooooyoo./..oooooooo..
+.....pp...../....pppp..../yyy.cyyc.yyy/....pppp..../....cccc..../....pppp..../...cccccc.../...pppppp.../..cccccccc..
+v...v....v...v/.v..v.vv.v..v./..v.vvvvvv.v../...vvpvvpvv.../vvvvvvvvvvvvvv/...vvvvvvvv.../.vv.vvvvvv.vv./v..v..vv..v..v
+..cccccc../.cccccccc./cccccccccc/cvvvccvvvc/cvvvccvvvc/ccccvvcccc/.cccccccc./..c.cc.c../..cccccc..
+.....o....../....oo..o.../...oooooo.../..ooyyyyoo../..oyyyyyyo../..oyypppyo../...yypppy.../vv.oooooo.vv/.vvvvvvvvvv./vv........vv
+......v....../.....vvv...../....vvvvv..../.v.vvyvyvv.v./vvvvvvvvvvvvv/vyyvvvvvvvyyv/vyyvvpppvvyyv/vvvvvpppvvvvv/vvvvvpppvvvvv
+.yyyyyyyyyy./yyyyyyyyyyyy/y.yyyooyyy.y/yyyyooooyyyy/.y.yyooyy.y./...yyyyyy.../.....yy...../....yyyy..../...oooooo...
+...pppppppp/...pppppppp/...pp....pp/...pp....pp/...pp....pp/.pppp..pppp/ppppp.ppppp/ppppp.ppppp/.ppp...ppp.
+...vv....vv.../.vvvvvvvvvvvv./vvvyvvvvvvpvvv/vvyyyvvvvpvpvv/vvvyvvccvvpvvv/vvvvvvvvvvvvvv/vvvvv....vvvvv/vvvv......vvvv/.vv........vv.
+.....ccc...../.....c.c...../.....ccc...../...ccccccc.../.....ccc...../cc...ccc...cc/ccc..ccc..ccc/.ccccccccccc./...ccccccc...
+..ccc.cccccc../.cccccccccccc./ccyccccccccccc/ccccpccccccccc/cc..cccccccccc/cc..ccccccccc./cc..ccc..ccc../.y..ccc..ccc..
+...ooooooo.../.ooooooooooo./.ooyyyyyyyoo./ooyvyyyyyvyoo/ooyyyypyyyyoo/ooyyypppyyyoo/.ooyyyyyyyoo./.ooooyyyoooo./...ooooooo...
+vv........vv/vvvccccccvvv/.cccccccccc./ccvvccccvvcc/cvvvccccvvvc/ccvvcvvcvvcc/cccccccccccc/.cccppppccc./..cccccccc..
+...vvvv.../..vvvvvv../...cccc.../..cvccvc../..ccoocc../.pppppppp./.cccvvccc./cccccccccc/ccccvvcccc/.cccccccc.
+ccc.....ppp/.ccc...ppp./..ccc.ppp../...yyyyy.../..yyyyyyy../.yyyyoyyyy./.yyyoooyyy./.yyyyoyyyy./..yyyyyyy../...yyyyy...
+y....y..y....y/yy..yyyyyy..yy/pyyyyyyyyyyyyp/pppppppppppppp/ppyyppppppyypp/ppyvyppppyvypp/pppppppppppppp/pppooppppooppp/ppoooooooooopp/ppcococococopp/.pppppppppppp.`.split('\n').map(a=>a.split('/'));
+// 순간 이동 문. 첫 번째 쌍은 공이 다니는 곳과 판 꼭대기를 잇고, 두 번째 쌍은 공이 다니는 곳의 양쪽을 잇는다
+const makeDoors=()=>{const n=S.endless?0:doorsIn(S.level),a=Math.random()<.5,m=S.level>67&&S.level<71?2:0,d=(x,y,p,mv=0)=>({x:a?x:W-x,x0:a?x:W-x,y,p,mv});S.doors=[];if(n)S.doors.push(d(2.6,22.6,0,m),d(13.6,3.2,0));if(n>1)S.doors.push(d(13.2,22.6,1,m),d(6.8,25.4,1))};
+const wall=()=>{const l=S.endless?1+rnd(LAST):S.level,n=l-1,cells=[];S.b=Array.from({length:H},none);S.back=[];makeDoors();const put=(x,y,c)=>{const k={c};S.b[H-1-y][x]=k;cells.push([k,y])};
+ if(l<11){const gap=2+rnd(W-5);for(let y=0;y<11;y++)for(let x=0;x<W;x++)if(x!==gap&&x!==gap+1&&(y<2||WALLS[n](x,y)))put(x,y,(x+y+n)%6)}
+ else{const a=ART[l-11],left=Math.random()<.5,x0=(left?2:0)+Math.floor((14-a[0].length)/2);for(let y=0;y<2;y++)for(let x=0;x<14;x++)put(x+(left?2:0),y,[0,5,4,0,4,2,3,0,4,1][zone(l)]);
+  a.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!=='.')put(x0+i,2+a.length-1-j,'cypgvo'.indexOf(q))}))}
+ // 단단한 블록, 폭탄, 아이템을 겹치지 않게 섞는다
+ const e=S.endless?pace():0,all=cells.slice();
+ // 움직이는 줄: 바닥 두 줄은 빼고 고른다
+ const ys=[...new Set(all.map(q=>q[1]))].filter(y=>y>1).sort(()=>Math.random()-.5).slice(0,S.endless?(e>4?1:0):slideIn(l));ys.forEach((y,i)=>{for(const[k,v]of all)if(v===y)k.s=i%2?1:-1});
+ // 자물쇠와 열쇠: 열쇠 아래 칸에는 자물쇠를 두지 않아 공이 닿을 수 있게 한다
+ const free=cells.sort(()=>Math.random()-.5),nl=S.endless?(e>6?6:0):lockIn(l);
+ if(nl){const kx=((l===50||l===100)&&!S.endless&&free.find(q=>q[1]>5&&q[1]<9))||free[0],x=S.b.map(r=>r.indexOf(kx[0])).find(i=>i>=0);kx[0].key=1;let n=nl;for(const q of free)if(n>0&&q!==kx&&q[1]>0&&!(S.b[H-1-q[1]][x]===q[0]&&q[1]<kx[1])){q[0].l=1;n--}}
+ // 50, 100스테이지의 대장: 가운데를 단단한 블록이 지킨다
+ if((l===50||l===100)&&!S.endless)for(const[k,y]of all)if(!k.l&&!k.key&&(y===5||y===9))k.h=1;
+ const bag=free.map(q=>q[0]).filter(k=>!k.l&&!k.key&&!k.h);
+ for(let i=S.endless?Math.min(14,e):hardIn(l);i>0&&bag.length;i--)bag.pop().h=1;for(let i=S.endless?Math.min(5,1+(e>>1)):bombIn(l);i>0&&bag.length;i--)bag.pop().m=1;for(let i=S.endless?(e>2?1:0):ballIn(l);i>0&&bag.length;i--)bag.pop().b=1;for(let i=S.endless?0:backIn(l);i>0&&bag.length;i--){const k=bag.pop();if(!k.s)k.r=1}for(let i=S.endless?0:shieldIn(l);i>0&&bag.length;i--)bag.pop().sh=3;const help=!S.endless&&(fails[l]||0)>=3;if(help)say('Bonus item +1',12);for(let i=S.endless?2:itemsIn(l)+(help?1:0);i>0&&bag.length;i--)bag.pop().i=pickItem()};
+const pickItem=()=>{const l=Object.entries(ITEMS).filter(q=>(S.endless?1:S.level)>=(q[1].from||0));let n=rnd(l.reduce((a,q)=>a+q[1].p,0));for(const[k,q]of l)if((n-=q.p)<0)return k};
+const noFx=()=>({long:0,strong:0,slow:0,rest:0,laser:0,magnet:0}),title=()=>S.endless?'Endless':'Stage '+S.level;
+// o: score 시작 점수, endless 무한 모드, test 시험용(기록을 바꾸지 않음)
+const fresh=(level=1,o={})=>{S={v:8,back:[],doors:[],net:0,shots:[],sl:0,gun:0,b:[],mode:'play',score:0,level,lines:0,balls:[],drops:[],fx:noFx(),bt:0,time:0,combo:0,id:0,t:0,px:W/2,next:pick(),p:null,...o};S.s0=S.score;wall();spawn();intro();document.body.dataset.z=S.endless?0:zone(level)+1};
+const hit=(m,x,y)=>m.some((r,j)=>r.some((v,i)=>v&&(x+i<0||x+i>=W||y+j>=H||(y+j>=0&&S.b[y+j][x+i]))));
+const spawn=()=>{const n=S.next;S.p={...n,x:Math.floor((W-n.m[0].length)/2),y:0,t:0,lock:0,moves:0,go:0,id:++S.id};S.next=pick();drawNext();if(hit(S.p.m,S.p.x,S.p.y))end()};
+const add=n=>{S.score+=n;hud()};
+const say=(t,y=9,big)=>{pops=pops.filter(q=>Math.abs(q.y-y)>4);pops.push({t,y,l:big?1.9:1.2,big})};
+const intro=()=>{say(title(),6,true);const h=!S.endless&&HINT[S.level];if(h){say(h,16);pops[pops.length-1].l=4}};
+const burst=(x,y,c,n=9)=>{if(calm)return;for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*10,vy:(Math.random()-.6)*8,l:.4+Math.random()*.4,c})};
+const nudge=()=>{if(S.p.moves++<12)S.p.lock=0};
+const move=d=>{const p=S.p;if(S.mode!=='play'||!p||hit(p.m,p.x+d,p.y))return false;p.x+=d;nudge();beep(330,.03,'square',.025);return true};
+const toCol=c=>{while(S.p&&S.p.x!==c&&move(Math.sign(c-S.p.x)));};
+const turn=()=>{const p=S.p;if(S.mode!=='play'||!p)return;const m=p.m[0].map((_,i)=>p.m.map(r=>r[i]).reverse());
+ for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-3,0]])if(p.y+dy>=0&&!hit(m,p.x+dx,p.y+dy)){p.m=m;p.x+=dx;p.y+=dy;nudge();beep(520,.05);return}};
+const soft=()=>{const p=S.p;if(S.mode==='play'&&p&&!hit(p.m,p.x,p.y+1)){p.y++;p.t=0;return true}return false};
+const slam=()=>{if(S.mode!=='play'||!S.p)return;let n=0;while(soft())n++;S.score+=n;if(!calm)shake=.15;lock()};
+const lock=()=>{const p=S.p;p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)S.b[p.y+j][p.x+i]={c:p.c}}));if(S.endless&&Math.random()<.14){const q=p.m.flatMap((r,j)=>r.flatMap((v,i)=>v?[S.b[p.y+j][p.x+i]]:[])),k=q[rnd(q.length)];if(Math.random()<.6)k.i=pickItem();else k[Math.random()<.5?'h':'m']=1}S.p=null;beep(150,.09,'triangle',.2,80);
+ const rows=S.b.flatMap((r,y)=>r.every(Boolean)?[y]:[]),n=rows.length;
+ if(n){S.lines+=n;add(100*n*n);for(const y of rows){flash.push({y,l:.4});S.b[y].forEach((k,x)=>{burst(x+.5,y+.5,COL[k.c],3);opened(k,x,y)})}
+  S.back=S.back.filter(q=>!S.b[q.y][q.x]);for(const q of S.back)q.y+=rows.filter(y=>y>q.y).length;
+  S.b=S.b.filter((_,y)=>!rows.includes(y));while(S.b.length<H)S.b.unshift(none());
+  say(n>1?n+' rows! +'+n+' balls':'Row filled! +1 ball',clamp(rows[0]-2,4,16),n>1);[523,659,784,1047,1319].slice(0,n+1).forEach((f,i)=>setTimeout(()=>beep(f,.16),i*80));
+  for(let i=0;i<n;i++)S.balls.push(newBall(i,n));if(!any())return win()}
+ hud();if(!rest())spawn()};
+const rest=()=>{if(S.fx.rest>0)return true;if(!S.balls.length||left()>FINISH)return false;if(!S.fin){S.fin=true;say('Finish it!',9,true)}return true};
+const end=()=>{S.mode='over';S.balls=[];S.drops=[];beep(300,.6,'triangle',.2,70);panel('over')};
+
+// ===== 규칙: 공 튕기기 =====
+const newBall=(i,n)=>{const a=(Math.random()<.5?-1:1)*(.2+Math.random()*.3);return{x:clamp(W/2+(i-(n-1)/2)*3+(Math.random()-.5)*3,2,W-2),y:H+.7,vx:Math.sin(a),vy:Math.cos(a),wait:.7+i*.45,tr:[]}};
+// 쌓인 블록을 모두 없애면 스테이지 클리어
+const win=()=>{const gain=S.endless?1000:1000*S.level;pops=[];add(gain);[523,659,784,1047,1319,1568].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*100));for(let i=0;i<9;i++)burst(2+rnd(W-3),3+rnd(12),COL[i%6],14);
+ if(S.endless){say('All clear! +1,000',9,true);wall();S.fin=false;const p=S.p;if(p)while(p.y>0&&hit(p.m,p.x,p.y))p.y--;return}
+ fails[S.level]=0;save('ssgg-fails',fails);S.mode='win';S.t=2.2;S.p=null;for(const o of S.balls)burst(o.x,o.y,'#fff',14);S.balls=[];S.drops=[];say('Stage '+S.level+' clear!',9,true);say('+'+gain.toLocaleString('en-US'),14);
+ if(!S.test&&S.level+1>=prog.stage){prog.stage=S.level+1;prog.score=S.score;keep()}};
+const nextStage=()=>{if(S.level>=LAST){S.mode='over';return panel('done')}S.level++;S.mode='play';S.s0=S.score;S.fx=noFx();S.net=0;S.shots=[];wall();spawn();S.fin=false;S.bt=0;intro();document.body.dataset.z=zone(S.level)+1};
+const dropItem=(i,x,y)=>S.drops.push({i,x:clamp(x+.5,1.8,W-1.8),y:y+.5});
+// 없어진 블록이 품고 있던 것을 꺼낸다: 아이템, 공
+const opened=(k,x,y)=>{if(k.i)dropItem(k.i,x,y);if(k.b&&S.balls.length<10){const a=(Math.random()-.5)*1.6;S.balls.push({x:clamp(x+.5,1,W-1),y:y+.5,vx:Math.sin(a),vy:Math.cos(a),wait:0,tr:[]});beep(880,.12,'triangle',.1,1320)}};
+// 열쇠가 하나도 남지 않으면 자물쇠가 모두 열린다
+const unlock=()=>{let l=0;for(const r of S.b)for(const k of r)if(k){if(k.key)return;if(k.l)l++}if(!l)return;for(const r of S.b)for(const k of r)if(k?.l){k.l=0;k.f=1}say('Locks open!',9,true);[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*80))};
+// 움직이는 줄을 옆으로 한 칸 옮긴다. 끝을 넘으면 반대쪽에서 나온다
+const slide=()=>{for(let y=0;y<H;y++){const m=S.b[y].find(k=>k?.s);if(!m)continue;const old=S.b[y];S.b[y]=m.s>0?[old[W-1],...old.slice(0,-1)]:[...old.slice(1),old[0]];if(S.p&&hit(S.p.m,S.p.x,S.p.y)){S.b[y]=old;continue}for(const k of S.b[y])if(k)k.o=-m.s}};
+const take=i=>{const q=ITEMS[i];say(q.t+'!',23);[660,880,1180].forEach((f,n)=>setTimeout(()=>beep(f,.12),n*70));burst(S.px,PY,q.c,14);S.score+=100;hud();if(i==='ball')S.balls.push(newBall(0,1));else if(i==='net')S.net=1;else S.fx[i]=q.s};
+// 공에 맞은 칸을 처리한다. 단단한 블록이 버티면 'hard'를 돌려준다
+// below: 아래에서 맞았는가. 방패(sh)는 아래에서 맞을 때만 버틴다
+const smash=(x,y,force,below)=>{const k0=S.b[y][x];if(k0.sh&&below&&!force&&!(S.fx.strong>0)&&--k0.sh>0){k0.f=1;beep(260,.06,'square',.05,200);return'hard'}
+ if(k0.l&&!force){k0.f=1;beep(140,.05,'square',.05);return'hard'}
+ if(k0.h&&!force&&!(S.fx.strong>0)){k0.h=0;k0.cr=1;k0.f=1;beep(190,.05,'square',.05);return'hard'}
+ const list=[[x,y]];for(const[i,j]of list){const k=S.b[j]?.[i];if(!k)continue;S.b[j][i]=null;S.combo++;add(10+Math.min(40,S.combo*2));burst(i+.5,j+.5,COL[k.c]);opened(k,i,j);if(k.r)S.back.push({x:i,y:j,c:k.c,t:BACK});
+  if(k.m){if(!calm)shake=.3;beep(120,.3,'sawtooth',.15,40);burst(i+.5,j+.5,'#ffd23f',18);for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)list.push([i+a,j+b])}}
+ beep(360*Math.pow(1.04,Math.min(26,S.combo)),.07,'triangle',.11);
+ // 한 줄이 다 부서지면 위 블록이 바로 한 칸 내려앉는다
+ for(let j=0;j<H;j++)if(!S.b[j].some(Boolean)&&!S.back.some(q=>q.y===j)&&S.b.slice(0,j).some(r=>r.some(Boolean))){for(const q of S.back)if(q.y<j)q.y++;S.b.splice(j,1);S.b.unshift(none());beep(110,.1,'triangle',.12,60)}};
+// 깨진 자리에 블록이 다시 생긴다. 그 자리를 새 블록이 채웠으면 생기지 않는다
+const revive=d=>{for(const q of S.back){q.t-=d;if(S.b[q.y][q.x]){q.done=true;continue}if(q.t>0)continue;const p=S.p;if(p&&p.m[q.y-p.y]?.[q.x-p.x])continue;S.b[q.y][q.x]={c:q.c,f:1};q.done=true;beep(420,.1,'triangle',.06,640)}S.back=S.back.filter(q=>!q.done)};
+// 공이 문만 오가며 맴돌지 않게, 받침대나 블록에 닿기 전에는 두 번까지만 들어가고 나올 때 방향이 조금 틀어진다
+const through=o=>{if((o.tn||0)>1)return;for(const a of S.doors){if(Math.hypot(o.x-a.x,o.y-a.y)>DR)continue;const b=S.doors.find(q=>q.p===a.p&&q!==a);if(at(b.x,b.y))return;burst(a.x,a.y,DOOR[a.p],8);o.x=b.x;o.y=b.y;o.tp=.5;o.tn=(o.tn||0)+1;const w=Math.atan2(o.vx,o.vy)+(Math.random()-.5)*.8;o.vx=Math.sin(w);o.vy=Math.cos(w);if(Math.abs(o.vy)<.35)o.vy=o.vy<0?-.35:.35;o.pw=0;o.tr=[];burst(b.x,b.y,DOOR[b.p],8);beep(700,.18,'sine',.12,1500);return}};
+// 자석: 붙은 공을 점선 방향으로 쏜다
+const stickAim=o=>Math.sin(o.stick.t*2.4)*.95;
+const shoot=()=>{for(const o of S.balls)if(o.stick){const a=stickAim(o);o.vx=Math.sin(a);o.vy=-Math.cos(a);o.stick=null;beep(400,.1,'triangle',.12,900)}};
+const at=(x,y)=>{for(let j=Math.floor(y-R);j<=Math.floor(y+R);j++)for(let i=Math.floor(x-R);i<=Math.floor(x+R);i++)if(S.b[j]?.[i])return[i,j]};
+const aim=o=>{const l=[];S.b.forEach((r,y)=>r.forEach((k,x)=>k&&!k.l&&l.push(Math.atan2(x+.5-o.x,PY-y-.5))));return l.length&&l.length<=FINISH?clamp(l[rnd(l.length)],-1.05,1.05):null};
+const stepBall=(o,d)=>{let h;if(o.stick){const q=padW(S.level)/2;o.x=clamp(S.px+clamp(o.stick.dx,-q,q),R,W-R);o.y=PY-R;if((o.stick.t+=d)>3.2)shoot();return}
+ if(o.tp>0)o.tp-=d;else if(S.doors.length&&!S.fin)through(o);
+ const v=ballSpeed(S.level,S.bt)*(S.fx.slow>0?.62:1),w=padW(S.level);
+ const bounce=(h,below)=>{if(smash(...h,false,below)==='hard'){o.pw=0;return true}o.idle=0;o.tn=0;if(S.fx.strong>0)return false;if((o.pw=(o.pw||0)+1)<POWER)return false;o.pw=0;return true};
+ // 자물쇠 사이에서 아무것도 못 깨고 맴돌면 방향을 조금 틀고, 오래 걸리면 통과해 내려온다
+ o.idle=o.y<H?(o.idle||0)+d:0;if(o.y>H)o.home=false;if(o.idle>10&&!o.home){o.home=true;o.vy=Math.max(.6,Math.abs(o.vy))}else if(o.idle>3&&!o.home&&(o.turn=(o.turn||0)+d)>1.5){o.turn=0;const a=Math.atan2(o.vx,o.vy)+(Math.random()-.5)*1.2;o.vx=Math.sin(a);o.vy=Math.cos(a);if(Math.abs(o.vy)<.3)o.vy=o.vy<0?-.3:.3}
+ const find=()=>o.home?null:at(o.x,o.y);
+ if(h=find())smash(...h,true); // 블록이 공 위로 떨어지거나 밀려왔을 때
+ const ox=o.x,oy=o.y;o.x+=o.vx*v*d;if(o.x<R){o.x=R;o.vx=Math.abs(o.vx)}else if(o.x>W-R){o.x=W-R;o.vx=-Math.abs(o.vx)}else if((h=find())&&bounce(h)){o.x=ox;o.vx*=-1}
+ o.y+=o.vy*v*d;if(o.y<R){o.y=R;o.vy=Math.abs(o.vy)}else if((h=find())&&bounce(h,o.vy<0)){o.y=oy;o.vy*=-1}
+ if(o.vy>0&&oy+R<=PY+.25&&o.y+R>=PY&&Math.abs(o.x-S.px)<w/2+R*.8){let a=clamp((o.x-S.px)/(w/2),-1,1)*1.05;const g=aim(o);if(g!=null)a+=clamp(g-a,-.45,.45);o.vx=Math.sin(a);o.vy=-Math.cos(a);o.y=PY-R;o.pw=0;S.combo=0;o.tn=0;beep(240,.06,'square',.06,320);if(S.fx.magnet>0){o.stick={dx:o.x-S.px,t:Math.random()*2.6};if(!S.told){S.told=1;say('Lift your finger to shoot!',28)}}}};
+const setPad=x=>{const w=padW(S.level)/2;S.px=clamp(x,w,W-w)};
+
+const update=d=>{
+ if(S.mode==='win'){if((S.t-=d)<=0)nextStage();return}
+ if(S.mode!=='play')return;
+ S.time+=d;S.bt=S.balls.length?S.bt+d:0; // 공을 모두 놓치면 처음 속도로 돌아간다
+ for(const k in S.fx)S.fx[k]=Math.max(0,S.fx[k]-d);
+ for(const q of S.drops){q.y+=6.5*d;if(q.y>PY-.6&&q.y<PY+1.2&&Math.abs(q.x-S.px)<padW(S.level)/2+1.3){q.got=true;take(q.i)}}S.drops=S.drops.filter(q=>!q.got&&q.y<H+ZONE+1);
+ for(const o of S.balls){if(o.wait>0){o.wait-=d;continue}for(let q=0;q<8;q++)stepBall(o,d/8);o.tr.push([o.x,o.y]);if(o.tr.length>9)o.tr.shift()}
+ if(S.net)for(const o of S.balls)if(S.net&&o.vy>0&&o.y>PY+1){o.vy=-Math.max(.7,Math.abs(o.vy));o.vx*=.6;S.net=0;say('Saved!',24);beep(500,.15,'triangle',.12,900)}
+ S.sl+=d;if(S.sl>SLIDE){S.sl=0;slide()}
+ if(S.fx.laser>0&&(S.gun-=d)<=0){S.gun=.5;const w=padW(S.level)/2-.3;S.shots.push({x:S.px-w,y:PY},{x:S.px+w,y:PY});beep(1200,.05,'square',.025,700)}
+ for(const q of S.shots)for(let i=0;i<4&&!q.hit;i++){q.y-=30*d/4;const x=Math.floor(q.x),y=Math.floor(q.y);if(S.b[y]?.[x]){q.hit=true;smash(x,y,false,true)}}S.shots=S.shots.filter(q=>!q.hit&&q.y>0);
+ for(const q of S.doors)if(q.mv)q.x=q.x0+(q.x0<W/2?1:-1)*(1-Math.cos(S.time*.8))*q.mv;
+ revive(d);unlock();
+ const n=S.balls.length;S.balls=S.balls.filter(o=>o.y<H+ZONE+.5);if(S.balls.length<n){beep(200,.25,'sawtooth',.08,70);if(!S.balls.length)say('Ball lost',24)}
+ if(!any()){win();if(!S.endless)return}
+ const dir=held.r-held.l;if(dir&&(held.t-=d)<=0){move(dir);held.t=.045}
+ if(!S.p&&!rest())spawn();if(S.mode!=='play')return;
+ const p=S.p;if(p){if(hit(p.m,p.x,p.y+1)){p.lock+=d;if(p.lock>.45)lock()}else{p.lock=0;p.t+=d;if(p.t>fallTime(S.level)){p.t=0;p.y++}}}
+};
+
+// ===== 그리기 =====
+// 유리 타일: 대각선으로 나뉜 두 가지 밝기 위에 마름모가 있다
+const paint=(c,x,y,s,col)=>{c.save();c.beginPath();c.roundRect(x+s*.04,y+s*.04,s*.92,s*.92,s*.06);c.clip();c.fillStyle=col;c.fillRect(x,y,s,s);
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.moveTo(x+s,y);c.lineTo(x+s,y+s);c.lineTo(x,y+s);c.fill();
+ c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.moveTo(x+s*.5,y+s*.22);c.lineTo(x+s*.78,y+s*.5);c.lineTo(x+s*.5,y+s*.78);c.lineTo(x+s*.22,y+s*.5);c.fill();c.restore()};
+const makeArt=()=>{art=[...COL,'#ffffff'].map((col,i)=>{const a=document.createElement('canvas'),s=cell;a.width=a.height=Math.ceil(s*2);const c=a.getContext('2d');c.shadowColor=col;c.shadowBlur=s*(i===6?.8:.38);
+ if(i===6){c.fillStyle='#fff';c.beginPath();c.arc(s,s,R*s,0,7);c.fill();c.fill()}else{c.fillStyle=col;c.beginPath();c.roundRect(s*.57,s*.57,s*.86,s*.86,s*.06);c.fill();c.shadowBlur=0;paint(c,s*.5,s*.5,s,col)}return a})};
+// 단단한 블록, 금 간 블록, 폭탄, 아이템 표시를 블록 위에 덧그린다
+const mark=(x,y,k)=>{const s=cell,X=x*s,Y=y*s;if(k.f>0){g.fillStyle=`rgba(255,255,255,${k.f})`;g.fillRect(X+s*.08,Y+s*.08,s*.84,s*.84);k.f-=.1}
+ if(k.h){g.strokeStyle='#eef1fb';g.lineWidth=s*.17;g.beginPath();g.roundRect(X+s*.15,Y+s*.15,s*.7,s*.7,s*.1);g.stroke()}
+ if(k.cr){g.strokeStyle='#10121d';g.lineWidth=s*.09;g.beginPath();g.moveTo(X+s*.3,Y+s*.1);g.lineTo(X+s*.5,Y+s*.42);g.lineTo(X+s*.36,Y+s*.6);g.lineTo(X+s*.6,Y+s*.9);g.stroke()}
+ if(k.m){g.fillStyle='#0a0b12';g.beginPath();g.arc(X+s*.48,Y+s*.56,s*.32,0,7);g.fill();g.strokeStyle='#0a0b12';g.lineWidth=s*.12;g.beginPath();g.moveTo(X+s*.62,Y+s*.36);g.lineTo(X+s*.8,Y+s*.16);g.stroke();g.fillStyle='#ffd23f';g.beginPath();g.arc(X+s*.82,Y+s*.15,s*(.12+.05*Math.sin(performance.now()/90)),0,7);g.fill()}
+ if(k.l){g.fillStyle='rgba(10,11,18,.62)';g.fillRect(X+s*.07,Y+s*.07,s*.86,s*.86);g.strokeStyle='#ffd23f';g.lineWidth=s*.11;g.beginPath();g.arc(X+s*.5,Y+s*.42,s*.17,Math.PI,0);g.stroke();g.fillStyle='#ffd23f';g.fillRect(X+s*.25,Y+s*.44,s*.5,s*.36)}
+ if(k.key){g.fillStyle='#0a0b12';g.fillRect(X+s*.08,Y+s*.08,s*.84,s*.84);g.strokeStyle='#ffd23f';g.lineWidth=s*.13;g.beginPath();g.arc(X+s*.34,Y+s*.5,s*.15,0,7);g.moveTo(X+s*.5,Y+s*.5);g.lineTo(X+s*.86,Y+s*.5);g.lineTo(X+s*.86,Y+s*.7);g.moveTo(X+s*.68,Y+s*.5);g.lineTo(X+s*.68,Y+s*.66);g.stroke();g.strokeStyle=`rgba(255,210,63,${.5+.5*Math.sin(performance.now()/150)})`;g.lineWidth=s*.1;g.strokeRect(X,Y,s,s)}
+ if(k.b){g.fillStyle='#0a0b12';g.beginPath();g.arc(X+s*.5,Y+s*.5,s*.36,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(X+s*.5,Y+s*.5,s*.23,0,7);g.fill()}
+ if(k.s&&!k.l&&!k.key&&!k.m&&!k.b&&!k.i&&!k.h&&!k.sh){g.strokeStyle='rgba(10,11,18,.75)';g.lineWidth=s*.13;g.beginPath();g.moveTo(X+s*(.5-.13*k.s),Y+s*.3);g.lineTo(X+s*(.5+.13*k.s),Y+s*.5);g.lineTo(X+s*(.5-.13*k.s),Y+s*.7);g.stroke()}
+ if(k.r){g.strokeStyle='rgba(10,11,18,.85)';g.fillStyle='rgba(10,11,18,.85)';g.lineWidth=s*.13;g.beginPath();g.arc(X+s*.5,Y+s*.52,s*.23,-.6,4.2);g.stroke();g.beginPath();g.moveTo(X+s*.52,Y+s*.12);g.lineTo(X+s*.52,Y+s*.5);g.lineTo(X+s*.26,Y+s*.3);g.fill()}
+ if(k.sh){g.fillStyle='#e8f4ff';g.strokeStyle='#0a0b12';g.lineWidth=s*.08;g.beginPath();g.roundRect(X-s*.02,Y+s*.62,s*1.04,s*.4,s*.1);g.fill();g.stroke();for(let i=k.sh;i<3;i++){const a=X+s*(i===2?.32:.68);g.beginPath();g.moveTo(a,Y+s*.62);g.lineTo(a+s*.08,Y+s*.82);g.lineTo(a-s*.04,Y+s*1.02);g.stroke()}}
+ if(k.i){const a=s*(.36+.09*Math.sin(performance.now()/160+x)),b=a*.3;g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=s*.5;g.beginPath();for(let i=0;i<8;i++){const q=i%2?b:a,t=i*Math.PI/4;g.lineTo(X+s*.5+Math.sin(t)*q,Y+s*.5-Math.cos(t)*q)}g.fill();g.shadowBlur=0}};
+const pill=(t,c,x,y)=>{const s=cell;g.font=`${s*1.05}px "Do Hyeon",sans-serif`;g.textAlign='center';const w=g.measureText(t).width+s*1.1;g.fillStyle='#0a0b12';g.strokeStyle=c;g.lineWidth=s*.14;g.beginPath();g.roundRect(x*s-w/2,(y-.85)*s,w,s*1.7,s*.85);g.fill();g.stroke();g.fillStyle=c;g.fillText(t,x*s,(y+.05)*s)};
+const box=(x,y,c)=>g.drawImage(art[c],Math.round((x-.5)*cell),Math.round((y-.5)*cell));
+const drawNext=()=>{const d=devicePixelRatio||1,m=S.next.m,s=11*d;nx.width=nx.height=52*d;m.forEach((r,j)=>r.forEach((v,i)=>v&&paint(ng,nx.width/2+(i-r.length/2)*s,nx.height/2+(j-m.length/2)*s,s,COL[S.next.c])))};
+const drawDoors=()=>{const s=cell,t=performance.now()/300;if(S.fin)return;for(const q of S.doors){const c=DOOR[q.p];g.fillStyle='#0a0b12';g.strokeStyle=c;g.shadowColor=c;g.shadowBlur=s*.7;g.lineWidth=s*.2;g.beginPath();g.arc(q.x*s,q.y*s,DR*s,0,7);g.fill();g.stroke();g.shadowBlur=0;g.lineWidth=s*.13;for(let i=0;i<3;i++){g.beginPath();g.arc(q.x*s,q.y*s,s*(.25+.2*i),t+i*2,t+i*2+2.4);g.stroke()}}};
+const draw=()=>{const s=cell,w=W*s;g.setTransform(1,0,0,1,0,0);g.fillStyle='#10121d';g.fillRect(0,0,cv.width,cv.height);
+ if(shake>0)g.translate((Math.random()-.5)*shake*s*.7,(Math.random()-.5)*shake*s*.7);
+ g.fillStyle='#161927';for(let x=2;x<W;x+=4)g.fillRect(x*s,0,s*2,H*s);
+ g.fillStyle='#0b0d16';g.fillRect(0,H*s,w,ZONE*s);
+ const on=S.balls.length>0;
+ g.font=`${s*1.1}px "Do Hyeon",sans-serif`;g.textBaseline='middle';g.textAlign='left';g.fillStyle='#a9afc9';g.fillText(title(),s*.6,s);g.fillText('Blocks left '+left(),s*.6,(H+1.1)*s);if(on){g.textAlign='right';g.fillText('Balls '+S.balls.length,w-s*.6,(H+1.1)*s)}
+ S.b.forEach((r,y)=>r.forEach((k,x)=>{if(!k)return;const X=k.o&&S.sl<.18?x+k.o*(1-S.sl/.18):x;box(X,y,k.c);if(k.h||k.m||k.i||k.cr||k.f>0||k.l||k.key||k.b||k.s||k.r||k.sh)mark(X,y,k)}));
+ for(const q of S.back){g.strokeStyle=COL[q.c];g.globalAlpha=q.t<1.5?.5+.5*Math.sin(q.t*14):.55;g.lineWidth=s*.09;g.setLineDash([s*.2,s*.14]);g.strokeRect((q.x+.15)*s,(q.y+.15)*s,s*.7,s*.7);g.setLineDash([]);g.globalAlpha=1}
+ for(const f of flash){g.fillStyle=`rgba(255,255,255,${clamp(f.l*2.2,0,.85)})`;g.fillRect(0,f.y*s,w,s)}
+ const p=S.p;if(p){let gy=p.y;while(S.mode==='play'&&!hit(p.m,p.x,gy+1))gy++;g.strokeStyle=COL[p.c];g.lineWidth=s*.1;if(gy>p.y){ // 떨어질 자리까지 빛줄기
+   const pw=p.m[0].length,y0=(p.y+p.m.length)*s,y1=(gy+p.m.length)*s,q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,COL[p.c]+'08');q.addColorStop(1,COL[p.c]+'3d');g.fillStyle=q;for(let i=0;i<pw;i++){let b=0;p.m.forEach((r,j)=>{if(r[i])b=j+1});g.fillRect((p.x+i)*s,(p.y+b)*s,s,(gy-p.y)*s)}}
+  // 떨어질 자리: 칸마다 블록이 닿을 곳에 빛나는 선을 긋는다
+  if(gy>p.y){g.fillStyle='#fff';g.shadowColor=COL[p.c];g.shadowBlur=s*.7;for(let i=0;i<p.m[0].length;i++){let b=0;p.m.forEach((r,j)=>{if(r[i])b=j+1});g.beginPath();g.roundRect((p.x+i+.04)*s,(gy+b-.2)*s,s*.92,s*.2,s*.1);g.fill()}g.shadowBlur=0}
+  p.m.forEach((r,j)=>r.forEach((v,i)=>v&&box(p.x+i,p.y+j,p.c)))}
+ g.fillStyle='#7c84a8';g.fillRect(0,H*s-s*.07,w,s*.14);
+ if(S.net){g.strokeStyle='#5dffd8';g.lineWidth=s*.16;g.setLineDash([s*.5,s*.3]);g.beginPath();g.moveTo(0,(PY+1)*s);g.lineTo(w,(PY+1)*s);g.stroke();g.setLineDash([])}
+ g.fillStyle='#ff5fa2';for(const q of S.shots)g.fillRect((q.x-.09)*s,q.y*s,s*.18,s*.9);
+ drawDoors();
+ // 받침대
+ const pw=padW(S.level);g.save();g.globalAlpha=on?1:.35;if(on){g.shadowColor='#36d6ff';g.shadowBlur=s*.6}g.fillStyle='#36d6ff';g.beginPath();g.roundRect((S.px-pw/2)*s,PY*s,pw*s,s*.7,s*.35);g.fill();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.roundRect((S.px-pw/2+.4)*s,(PY+.13)*s,(pw-.8)*s,s*.15,s*.07);g.fill();g.restore();
+ let fy=H+2.7;for(const k in S.fx)if(S.fx[k]>0){const q=ITEMS[k];g.font=`${s*.95}px "Do Hyeon",sans-serif`;g.textAlign='left';g.fillStyle=q.c;g.fillText(q.t,s*.6,fy*s);g.fillStyle='#2a3050';g.fillRect(s*5,(fy-.18)*s,s*4,s*.3);g.fillStyle=q.c;g.fillRect(s*5,(fy-.18)*s,s*4*S.fx[k]/q.s,s*.3);fy+=1.25}
+ for(const q of S.drops)pill(ITEMS[q.i].t,ITEMS[q.i].c,q.x,q.y);
+ // 손잡이: 받침대 아래에서 같이 움직인다
+ const hot=pad?.grab,hx=S.px*s,hy=GY*s;g.fillStyle='#2a3050';g.fillRect(hx-s*.12,(PY+.7)*s,s*.24,s*.8);g.fillStyle=hot?'#4a5688':'#2f3658';g.strokeStyle=hot?'#fff':'#7c84a8';g.lineWidth=s*.1;g.beginPath();g.roundRect(hx-s*2.3,hy-s*.85,s*4.6,s*1.7,s*.85);g.fill();g.stroke();
+ g.strokeStyle=hot?'#fff':'#a9afc9';g.lineWidth=s*.14;g.lineCap='round';for(const q of[-.45,0,.45]){g.beginPath();g.moveTo(hx+q*s,hy-s*.35);g.lineTo(hx+q*s,hy+s*.35);g.stroke()}for(const q of[-1,1]){g.beginPath();g.moveTo(hx+q*s*1.25,hy-s*.32);g.lineTo(hx+q*s*1.65,hy);g.lineTo(hx+q*s*1.25,hy+s*.32);g.stroke()}g.lineCap='butt';
+ for(const o of S.balls)if(o.stick){const a=stickAim(o);g.fillStyle='#fff';for(let i=1;i<9;i++){g.globalAlpha=1-i*.09;g.beginPath();g.arc((o.x+Math.sin(a)*i*.95)*s,(o.y-Math.cos(a)*i*.95)*s,s*.13,0,7);g.fill()}g.globalAlpha=1}
+ for(const o of S.balls){o.tr.forEach(([x,y],i)=>{g.globalAlpha=i/(S.fx.strong>0?12:22);g.fillStyle=S.fx.strong>0?'#ff9447':'#36d6ff';g.beginPath();g.arc(x*s,y*s,R*s*(.4+i*.06),0,7);g.fill()});g.globalAlpha=1;g.drawImage(art[6],(o.x-1)*s,(o.y-1)*s);g.globalAlpha=1;
+  if(o.wait>0){g.strokeStyle='#fff';g.lineWidth=s*.06;g.beginPath();g.arc(o.x*s,o.y*s,s*(.6+o.wait*1.4),0,7);g.stroke()}}
+ for(const b of bits){g.globalAlpha=Math.min(1,b.l*2.5);g.fillStyle=b.c;g.fillRect((b.x-.11)*s,(b.y-.11)*s,s*.22,s*.22)}
+ g.textAlign='center';g.lineJoin='round';for(const q of pops){g.globalAlpha=Math.min(1,q.l*2);let z=s*(q.big?2.5:1.7);g.font=`${z}px "Do Hyeon",sans-serif`;const tw=g.measureText(q.t).width;if(tw>w*.92){z*=w*.92/tw;g.font=`${z}px "Do Hyeon",sans-serif`}g.lineWidth=z*.26;g.strokeStyle='#0a0b12';g.fillStyle=q.big?'#ffd23f':'#fff';const y=(q.y-(1.9-q.l)*1.3)*s;g.strokeText(q.t,w/2,y);g.fillText(q.t,w/2,y)}g.globalAlpha=1};
+const hud=()=>{const b=S.endless?prog.endless:prog.best;$('score').textContent=S.score.toLocaleString('en-US');$('best').textContent='Best '+(S.test?b:Math.max(b,S.score)).toLocaleString('en-US')};
+const size=()=>{const r=well.getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1),css=Math.max(8,Math.floor(Math.min(r.width/W,(r.height-6)/(H+ZONE))));cell=Math.round(css*d);cv.width=W*cell;cv.height=(H+ZONE)*cell;cv.style.width=W*css+'px';cv.style.height=(H+ZONE)*css+'px';makeArt();if(S){draw();drawNext()}};
+
+// ===== 기록 저장: 이 기기에 바로 저장하고, 로그인한 계정에도 저장한다 =====
+const better=(a,b)=>{const w=(b.stage||1)>(a.stage||1)||((b.stage||1)===(a.stage||1)&&(b.score||0)>(a.score||0))?b:a;return{stage:w.stage||1,score:w.score||0,best:Math.max(a.best||0,b.best||0),endless:Math.max(a.endless||0,b.endless||0)}};
+let ref,busy=false,again=false;
+const sync=async()=>{if(!ref)return;if(busy){again=true;return}busy=true;try{const q=await ref.get(),old=q.exists?q.data():null;prog=better(prog,old||{});save('ssgg-prog',prog);
+  if(!q.metadata?.fromCache&&(!old||['stage','score','best','endless'].some(k=>old[k]!==prog[k])))await ref.set({...prog});if(at0)panel('home');hud()}catch{}busy=false;if(again){again=false;sync()}};
+const keep=()=>{save('ssgg-prog',prog);sync()};
+(async()=>{try{const u=await window.claude?.use?.('user'),db=await window.claude?.use?.('db'),id=await u?.id();if(!db||!id)return;ref=db.doc('data/users/'+id+'/progress');sync()}catch{}})();
+
+// ===== 안내창 =====
+let at0=false,plan=null; // at0: 처음 화면인가, plan: 큰 버튼이 할 일
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);$('more').append(b)};
+const play=(l,o)=>{wakeSound();bits=[];pops=[];flash=[];fresh(l,o);resume()};
+const resume=()=>{wakeSound();at0=false;$('over').hidden=true;paused=false;ptr=pad=null;hud();document.activeElement?.blur()};
+const retry=()=>S.endless?play(1,{endless:true,test:S.test}):play(S.level,{score:S.s0,test:S.test});
+const panel=k=>{paused=true;held.l=held.r=0;at0=k==='home';$('over').hidden=false;$('more').textContent='';$('tip').hidden=k==='over'||k==='done';$('test').hidden=!TESTS.length||k!=='home';$('fb').hidden=!FEEDBACK||k==='pause';
+ const T=(a,b,c,f)=>{$('ot').textContent=a;$('op').textContent=b;$('go').textContent=c;plan=f};
+ if(k==='home'){const st=Math.min(prog.stage,LAST),done=prog.stage>LAST;
+  if(done){T(NAME,'You cleared all '+LAST+' stages!','Play Endless',()=>play(1,{endless:true}));btn('Start over from Stage 1',()=>play(1))}
+  else if(st>1){T(NAME,'Smash every block to clear the stage!','Continue: Stage '+st,()=>play(st,{score:prog.score}));btn('Start over from Stage 1',()=>play(1))}
+  else T(NAME,'Smash every block to clear the stage!','Play',()=>play(1));
+  if(!done&&prog.stage>OPEN)btn('Endless',()=>play(1,{endless:true}));
+  $('tip').open=prog.stage===1&&!prog.best&&!TESTS.length}
+ if(k==='over'){if(!S.endless){fails[S.level]=(fails[S.level]||0)+1;save('ssgg-fails',fails)}const b=S.endless?'endless':'best',top=S.score>prog[b];if(top&&!S.test){prog[b]=S.score;keep()}
+  T(S.score.toLocaleString('en-US')+' points',(S.endless?'You lasted '+Math.floor(S.time/60)+' min '+Math.floor(S.time%60)+' sec. ':'You reached Stage '+S.level+'. ')+(S.test?'Test runs are not saved.':top?'New best score!':'Your best score is '+prog[b].toLocaleString('en-US')+'.'),S.endless?'Play again':'Retry Stage '+S.level,retry);btn('Home',()=>panel('home'))}
+ if(k==='done'){if(!S.test){prog.best=Math.max(prog.best,S.score);keep()}T('Congratulations!','You cleared all '+LAST+' stages with '+S.score.toLocaleString('en-US')+' points.','Play Endless',()=>play(1,{endless:true,test:S.test}));btn('Home',()=>panel('home'))}
+ if(k==='pause'){T('Paused',title(),'Resume',resume);btn(S.endless?'Start over':'Restart this stage',retry);btn('Home',()=>panel('home'))}
+ $('over').scrollTop=0};
+$('go').onclick=()=>plan();
+for(const t of TESTS){const b=document.createElement('button');b.textContent=t;b.addEventListener('click',()=>play(t==='Endless'?1:t,{test:true,endless:t==='Endless'}));$('test').firstElementChild.append(b)}
+$('pause').onclick=()=>{$('pause').blur();if(at0||S.mode==='over')return;paused?resume():panel('pause')};
+$('snd').onclick=()=>{$('snd').blur();mute=!mute;save('ssgg-mute',mute);drawMute();wakeSound();beep(600)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)panel('pause')});
+
+// ===== 조작: 마우스는 받침대, 손가락은 바닥선 위가 블록이고 아래가 받침대 =====
+const pos=e=>{const r=cv.getBoundingClientRect(),c=r.width/W;return[(e.clientX-r.left)/c,(e.clientY-r.top)/c]};
+addEventListener('pointermove',e=>{if(paused)return;const[x,y]=pos(e);
+ if(e.pointerType==='mouse'){setPad(x);return}
+ if(pad&&e.pointerId===pad.i){if(pad.grab)setPad(x+pad.off);else setPad(S.px+(x-pad.x)*1.35);pad.x=x;return}
+ if(!ptr||e.pointerId!==ptr.i)return;
+ if(S.p?.id!==ptr.id)return;
+ const now=performance.now(),q=ptr;q.log.push({t:now,x,y,c:S.p.x});while(q.log.length>2&&now-q.log[0].t>110)q.log.shift();
+ const dx=x-q.x0,dy=y-q.y0,a=q.log[0],vx=Math.abs(x-a.x),vy=y-a.y;
+ if(!q.way){if(Math.hypot(dx,dy)<.8)return;q.moved=true;q.way=dy>Math.abs(dx)?'down':'side';q.x=q.x0+Math.sign(dx)*.3;q.y=y}
+ // 옮기던 손가락이 갑자기 아래로 향하면, 긋기 직전의 칸으로 되돌려 고정한다
+ if(q.way==='side'&&vy>1.6&&vy>vx*1.2){q.way='down';q.y=y;toCol(a.c)}
+ else if(q.way==='down'&&vx>1.2&&vx>Math.abs(vy)*1.5&&now-q.t>250){q.way='side';q.x=x}
+ if(q.way==='side')while(Math.abs(x-q.x)>=1){const d=Math.sign(x-q.x);move(d);q.x+=d}
+ else if(now-q.t>220&&vy<1.2)while(y-q.y>=1.2){soft();q.y+=1.2}});
+document.querySelector('main').addEventListener('pointerdown',e=>{if(paused||e.target.closest('#over,header'))return;wakeSound();if(e.pointerType==='mouse')return;const[x,y]=pos(e);
+ if(y>H){ // 손잡이를 잡으면 손가락에 딱 붙어 움직이고, 다른 곳을 밀면 조금 더 빠르게 움직인다
+  pad??={i:e.pointerId,x,off:S.px-x,grab:y>PY+.9&&Math.abs(x-S.px)<3.6};return}
+ ptr??={i:e.pointerId,x,y,x0:x,y0:y,t:performance.now(),id:S.p?.id,moved:false,way:'',log:[{t:performance.now(),x,y,c:S.p?.x}]}});
+const lift=e=>{if(pad?.i===e.pointerId){pad=null;if(!paused)shoot();return}if(ptr?.i!==e.pointerId)return;const q=ptr,[x,y]=pos(e),dt=performance.now()-q.t;ptr=null;if(e.type==='pointercancel'||paused||S.p?.id!==q.id)return;
+ if(!q.moved&&dt<500)turn();else if(q.way==='down'){const a=q.log[0],late=performance.now()-q.log[q.log.length-1].t;if(late<110&&(y-a.y>1.2||(dt<450&&y-q.y0>2.4)))slam()}};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+addEventListener('contextmenu',e=>e.preventDefault());
+
+// ===== 조작: 키보드는 블록 (한글 입력 상태에서도 작동) =====
+const KEY={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'t',ArrowUp:'t',KeyS:'s',Space:'s',ArrowDown:'d'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='KeyP'||e.code==='Escape'){$('pause').click();return}const k=KEY[e.code];if(paused||!k)return;e.preventDefault();
+ if(k==='d'){soft();return}if(e.repeat)return;
+ if(k==='t')turn();else if(k==='s')slam();else{held.l=+(k==='l');held.r=+(k==='r');held.t=.17;move(k==='l'?-1:1)}});
+addEventListener('keyup',e=>{const k=KEY[e.code];if(k==='l'||k==='r')held[k]=0});
+addEventListener('blur',()=>held.l=held.r=0);
+
+// ===== 시작 =====
+if(FEEDBACK)$('fb').href=FEEDBACK;
+$('name').innerText=NAME.replace(/ (?=[^ ]*$)/,'\n');
+let last=0;
+const tick=t=>{const d=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(d);
+ shake=Math.max(0,shake-d);for(const b of bits){b.x+=b.vx*d;b.y+=b.vy*d;b.vy+=20*d;b.l-=d}bits=bits.filter(b=>b.l>0);for(const q of pops)q.l-=d*.8;pops=pops.filter(q=>q.l>0);for(const f of flash)f.l-=d;flash=flash.filter(f=>f.l>0);
+ draw();requestAnimationFrame(tick)};
+const boot=d=>{if(d?.S?.v===8){S=d.S;panel(S.mode==='over'?'over':'pause')}else{fresh(Math.min(prog.stage,LAST));pops=[];panel('home')}
+ drawMute();hud();size();new ResizeObserver(size).observe(well);requestAnimationFrame(tick)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>at0?{}:{S});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__test={get S(){return S},update,hit,move,turn,slam,setPad,play,panel,get prog(){return prog},ART,fails,quiet(){bits=[];pops=[];flash=[]}};
+}
+</script>
+</body>
+</html>
